@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Golos+Text:wght@400;700&display=swap" rel="stylesheet">
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
 <style>
-  body { margin: 0; height: 100dvh; display: flex; flex-direction: column; background: var(--deep, #10163c); color: #f3eee6; font: 16px/1.5 'Golos Text', system-ui, sans-serif; }
+  body { margin: 0; height: 100dvh; display: flex; flex-direction: column; background: #04060a; color: #f3eee6; font: 16px/1.5 'Golos Text', system-ui, sans-serif; }
   header { padding: 14px 18px 0; }
   h1 { font: 400 26px 'Dela Gothic One', sans-serif; margin: 0; }
   p { margin: 4px 0; }
@@ -24,19 +24,25 @@
 </model-viewer>
 <footer>
   <p id="hint"></p>
-  <p><a id="back" href="index.html">Читать главу целиком</a></p>
+  <p><a id="back" href="index.html">Читать главу целиком</a> <span id="more"></span></p>
+  <p><a id="film">Смотреть видео</a></p>
   <p><small>Данные: BodyParts3D, © The Database Center for Life Science, CC BY 4.0.</small></p>
 </footer>
 <script type="module">
   import { CHAPTERS } from './js/content.js';
   const c = CHAPTERS.find(x => x.id === new URLSearchParams(location.search).get('c')) || CHAPTERS[0];
   const $ = id => document.getElementById(id);
-  document.body.style.setProperty('--deep', c.deep);
+  const micro = new URLSearchParams(location.search).has('m') && ['skin', 'water', 'hormones'].includes(c.id);
   $('t').textContent = `${c.hour} ${c.title}`;
-  $('s').textContent = `${c.system}. Модель в натуральную величину.`;
+  $('s').textContent = micro ? 'Увеличенная учебная схема.' : `${c.system}. Модель в натуральную величину.`;
   $('back').href = `index.html#${c.id}`;
+  $('film').href = `video/${c.id}${micro ? '_micro' : ''}.mp4`;
+  if (['skin', 'water', 'hormones'].includes(c.id)) {
+    const a = Object.assign(document.createElement('a'), { href: `ar.html?c=${c.id}${micro ? '' : '&m=1'}`, textContent: micro ? 'Модель органа' : 'Модель «под микроскопом»' });
+    $('more').append('| ', a);
+  }
   const mv = $('mv');
-  mv.src = `models/${c.id}.glb`;
+  mv.src = `models/${c.id}${micro ? '_micro' : ''}.glb`;
   mv.alt = `Трёхмерная модель: ${c.system}`;
   // Мелкие органы (глаза) можно увеличивать жестом; крупные показываются 1:1.
   $('hint').textContent = 'Наведите камеру на пол и подождите, пока появится модель. Двумя пальцами её можно увеличить.';

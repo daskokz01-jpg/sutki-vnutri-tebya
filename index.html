@@ -19,7 +19,7 @@
   <section id="cover">
     <div class="cover-text">
       <h1>Сутки внутри тебя</h1>
-      <p>Атлас анатомии человека в 3D и дополненной реальности. Один обычный день, двенадцать часов на циферблате и всё, что в это время происходит под кожей.</p>
+      <p>Атлас анатомии человека в 3D, видео и дополненной реальности. Один обычный день, двенадцать часов на циферблате и всё, что в это время происходит под кожей.</p>
       <a class="btn" href="#brain">Проснуться в 06:00</a>
     </div>
     <div class="dial" id="dial"></div>
@@ -27,14 +27,19 @@
 
   <article id="chapter" hidden>
     <div class="stage">
+      <div class="tabs" id="tabs" role="tablist"></div>
       <div class="arch">
         <canvas id="view" aria-label="Трёхмерная модель. Вращайте мышью или пальцем."></canvas>
+        <canvas id="over" aria-hidden="true"></canvas>
+        <video id="film" playsinline loop muted controls preload="none" hidden></video>
         <div id="loading">Собираю модель…</div>
         <div id="tip" hidden></div>
       </div>
       <div class="controls">
-        <label>Разобрать <input id="explode" type="range" min="0" max="1" step="0.01" value="0"></label>
-        <button id="spin" type="button" aria-pressed="false">Остановить</button>
+        <label id="explodeBox">Разобрать <input id="explode" type="range" min="0" max="1" step="0.01" value="0"></label>
+        <button id="labels" type="button" aria-pressed="true">Подписи</button>
+        <button id="study" type="button" aria-pressed="false">Цвета отделов</button>
+        <button id="spin" type="button">Остановить</button>
         <a class="btn" id="ar">Открыть в дополненной реальности</a>
       </div>
     </div>
@@ -43,6 +48,8 @@
       <h2 id="title"></h2>
       <h3 id="system"></h3>
       <p id="lead"></p>
+      <p id="micro" hidden></p>
+      <div id="details" class="chips"></div>
       <div id="card" aria-live="polite"></div>
       <ul id="parts"></ul>
       <p id="note"></p>

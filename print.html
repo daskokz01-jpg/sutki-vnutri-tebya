@@ -14,41 +14,52 @@
   h4 { margin: 0 0 1.5mm; font-size: 10.5pt; }
   p { margin: 0 0 2.5mm; }
 
-  .cover { --sky: #0e1438; --ink: #f3eee6; }
-  .cover h1 { position: absolute; left: 18mm; top: 30mm; font-size: 62pt; }
-  .cover .sub { position: absolute; left: 18mm; top: 130mm; width: 105mm; font-size: 14pt; }
-  .cover img { position: absolute; right: 30mm; top: 8mm; height: 194mm; }
+  .page { --sky: #05060a; --ink: #eef1f8; }
+  .cover h1 { position: absolute; left: 18mm; top: 26mm; font-size: 62pt; z-index: 1; }
+  .cover .sub { position: absolute; left: 18mm; top: 140mm; width: 100mm; font-size: 14pt; z-index: 1; }
+  .cover img { position: absolute; right: 0; top: 0; height: 210mm; }
 
-  .toc { --sky: #f4ecdf; padding: 18mm; }
+  .toc { padding: 18mm; }
   .toc h2 { font-size: 30pt; margin-bottom: 10mm; }
-  .toc ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-rows: repeat(6, 1fr); grid-auto-flow: column; gap: 5mm 14mm; height: 140mm; }
-  .toc li { display: flex; align-items: center; gap: 6mm; border-bottom: .3mm solid rgba(23,20,46,.2); }
-  .toc b { font: 400 22pt 'Dela Gothic One'; width: 34mm; }
-  .toc span { flex: 1; font-size: 13pt; } .toc small { display: block; font-size: 9pt; }
-  .toc .pg { flex: 0; font-size: 12pt; }
+  .toc ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-rows: repeat(6, 1fr); grid-auto-flow: column; gap: 4mm 12mm; height: 150mm; }
+  .toc li { display: flex; align-items: center; gap: 5mm; border-bottom: .3mm solid rgba(180,200,240,.25); }
+  .toc img { width: 20mm; height: 20mm; object-fit: cover; border-radius: 50%; border: .5mm solid var(--c); }
+  .toc b { font: 400 19pt 'Dela Gothic One'; width: 29mm; color: var(--c); }
+  .toc span { flex: 1; font-size: 13pt; } .toc small { display: block; font-size: 9pt; opacity: .7; }
 
-  .art .arch { position: absolute; left: 14mm; right: 14mm; top: 12mm; bottom: 12mm; border-radius: 135mm 135mm 6mm 6mm; overflow: hidden;
-    background: radial-gradient(ellipse 60% 55% at 50% 45%, color-mix(in srgb, var(--deep) 78%, #9fb6ff), var(--deep) 65%); color: #f3eee6; }
-  .art .arch img.model { position: absolute; left: 44mm; top: 14mm; width: 181mm; height: 134mm; object-fit: contain; }
-  .art .time { position: absolute; left: 10mm; bottom: 24mm; font-size: 54pt; }
-  .art h2 { position: absolute; left: 10mm; bottom: 9mm; font-size: 24pt; }
-  .qr { position: absolute; right: 9mm; bottom: 9mm; width: 36mm; background: #fff; color: #17142e; border-radius: 3mm; padding: 2.5mm; text-align: center; font-size: 7.5pt; line-height: 1.25; }
+  .art img.model { position: absolute; left: 49mm; top: 0; width: 198mm; height: 210mm; object-fit: cover; }
+  .art .time { position: absolute; left: 12mm; top: 12mm; font-size: 54pt; color: var(--c); }
+  .art h2 { position: absolute; left: 12mm; top: 34mm; font-size: 24pt; width: 60mm; }
+  .qr { position: absolute; right: 9mm; bottom: 9mm; width: 34mm; background: #fff; color: #17142e; border-radius: 3mm; padding: 2.5mm; text-align: center; font-size: 7.5pt; line-height: 1.25; }
   .qr img { width: 100%; display: block; }
 
+  .micro img.main { position: absolute; left: 6mm; top: 6mm; width: 198mm; height: 198mm; }
+  .micro .side { position: absolute; left: 209mm; top: 14mm; width: 40mm; }
+  .micro h2 { font-size: 19pt; margin-bottom: 5mm; color: var(--c); }
+  .micro .insets { position: absolute; right: 8mm; top: 10mm; width: 36mm; display: grid; gap: 2.5mm; }
+  .micro figure { margin: 0; font-size: 7.5pt; text-align: center; }
+  .micro figure img { width: 33mm; height: 33mm; border-radius: 3mm; border: .4mm solid var(--c); display: block; margin: 0 auto .5mm; }
+  .micro .qr { left: 209mm; right: auto; width: 34mm; }
+  .skinpage img.main { width: 160mm; height: 160mm; left: 4mm; top: 2mm; }
+  .skinpage .side { left: 12mm; top: 165mm; width: 145mm; }
+  .skinpage .qr { left: 166mm; }
+  .skinpage .insets { grid-template-columns: 1fr; }
+
   .read { padding: 14mm 16mm 12mm; columns: 2; column-gap: 12mm; column-fill: auto; }
-  .read h3 { font: 400 22pt/1.1 'Dela Gothic One'; margin: 0 0 4mm; }
+  .read h3 { color: var(--c); font: 400 22pt/1.1 'Dela Gothic One'; margin: 0 0 4mm; }
   .read .lead { font-size: 11.5pt; margin-bottom: 5mm; }
   .read dl { margin: 0 0 4mm; }
   .read dl div { break-inside: avoid; position: relative; padding-left: 6mm; margin-bottom: 1.8mm; }
-  .read dl div::before { content: ''; position: absolute; left: 0; top: 1mm; width: 3.4mm; height: 3.4mm; border-radius: 50%; background: var(--dot); border: .25mm solid #17142e; }
+  .read dl div::before { content: ''; position: absolute; left: 0; top: 1mm; width: 3.4mm; height: 3.4mm; border-radius: 50%; background: var(--dot); }
   .read dt { font-weight: 700; } .read dd { margin: 0; }
   .read section { break-inside: avoid; border-top: .4mm solid currentColor; padding-top: 2.5mm; margin-bottom: 4mm; }
   .read ul { margin: 0; padding-left: 4.5mm; }
-  .note { font-size: 8.5pt; border-left: 1mm solid #ff6b4a; padding-left: 3mm; }
+  .note { font-size: 8.5pt; border-left: 1mm solid var(--c); padding-left: 3mm; }
   .flip { rotate: 180deg; font-size: 7.5pt; opacity: .8; }
   .folio { position: absolute; bottom: 4mm; right: 9mm; font-size: 8pt; }
-  .end { --sky: #0e1438; --ink: #f3eee6; padding: 30mm 40mm; font-size: 12pt; }
+  .end { padding: 30mm 40mm; font-size: 12pt; }
 </style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
 <script type="module">
@@ -65,20 +76,22 @@
   }
   const exists = url => fetch(url, { method: 'HEAD' }).then(r => r.ok);
 
-  const toc = CHAPTERS.map((c, i) => `<li><b>${c.hour}</b><span>${c.title}<small>${c.system}</small></span><span class="pg">${3 + i * 2}</span></li>`).join('');
-  let html = `<div class="page cover"><h1>Сутки<br>внутри<br>тебя</h1><p class="sub">Атлас анатомии человека в 3D и дополненной реальности</p><img src="posters/bones.png" alt=""></div>
+  const { MICRO } = await import('./js/micro.js');
+  const accent = c => c.dark ? '#9db8ff' : c.sky;
+  const qrBox = async (file, text) => await exists(file) ? `<div class="qr"><img src="${file}" alt="QR-код">${text}</div>` : '';
+  let pg = 3;
+  const first = CHAPTERS.map(c => { const n = pg; pg += MICRO[c.id] ? 3 : 2; return n; });
+  const toc = CHAPTERS.map((c, i) => `<li style="--c:${accent(c)}"><img src="posters/${c.id}.jpg" alt=""><b>${c.hour}</b><span>${c.title}<small>${c.system}</small></span><span style="flex:0">${first[i]}</span></li>`).join('');
+  let html = `<div class="page cover"><img src="posters/heart.jpg" alt=""><h1>Сутки<br>внутри<br>тебя</h1><p class="sub">Атлас анатомии человека в 3D, видео и дополненной реальности</p></div>
   <div class="page toc"><h2>Один день, двенадцать глав</h2><ol>${toc}</ol></div>`;
 
   for (const [i, c] of CHAPTERS.entries()) {
     const dot = await colors(c.id);
-    const qr = await exists(`qr/${c.id}.png`)
-      ? `<img src="qr/${c.id}.png" alt="QR-код">Наведите камеру телефона, чтобы увидеть модель в комнате`
-      : `QR-код появится здесь после публикации сайта`;
-    const style = `style="--sky:${c.sky};--deep:${c.deep};--ink:${c.dark ? '#f3eee6' : '#17142e'}"`;
+    const style = `style="--c:${accent(c)}"`;
     const parts = Object.entries(c.parts).filter(([k]) => dot[k] && k !== 'ghost')
       .map(([k, [n, d]]) => `<div style="--dot:${dot[k]}"><dt>${esc(n)}</dt><dd>${esc(d)}</dd></div>`).join('');
-    html += `<div class="page art" ${style}><div class="arch"><img class="model" src="posters/${c.id}.png" alt="${c.system}">
-        <p class="time">${c.hour}</p><h2>${c.title}</h2><div class="qr">${qr}</div></div></div>
+    html += `<div class="page art" ${style}><img class="model" src="posters/${c.id}.jpg" alt="${c.system}">
+        <p class="time">${c.hour}</p><h2>${c.title}</h2>${await qrBox(`qr/${c.id}.png`, 'Наведите камеру телефона: модель в комнате и видео')}</div>
       <div class="page read" ${style}>
         <h3>${c.system}</h3><p class="lead">${esc(c.lead)}</p><dl>${parts}</dl>
         ${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}
@@ -86,8 +99,18 @@
         <section><h4>Проверь на себе</h4><p>${esc(c.try)}</p></section>
         <section><h4>${esc(c.quiz.q)}</h4><p>${c.quiz.options.map((o, n) => `${'абв'[n]}) ${esc(o)}`).join('<br>')}</p>
           <p class="flip">Ответ: ${'абв'[c.quiz.right]}. ${esc(c.quiz.why)}</p></section>
-        <span class="folio">${4 + i * 2}</span>
+        <span class="folio">${first[i] + 1}</span>
       </div>`;
+    const m = MICRO[c.id];
+    if (m) {
+      const scene = m.build();
+      const insets = [];
+      for (const [k, d] of scene.details.slice(0, 5).entries()) if (await exists(`posters/${c.id}_micro_${k}.jpg`))
+        insets.push(`<figure><img src="posters/${c.id}_micro_${k}.jpg" alt="">${d.name}</figure>`);
+      html += `<div class="page micro ${c.id === 'skin' ? 'skinpage' : ''}" ${style}><img class="main" src="posters/${c.id}_micro.jpg" alt="${m.title}">
+        <div class="side"><h2>${m.title}</h2><p>${m.text}</p></div><div class="insets" style="${c.id === 'skin' ? '' : 'display:none'}">${insets.join('')}</div>
+        ${await qrBox(`qr/${c.id}_micro.png`, 'Эта схема в дополненной реальности')}<span class="folio">${first[i] + 2}</span></div>`;
+    }
   }
   html += `<div class="page end"><h2>Об издании</h2><p style="margin-top:10mm">3D-модели и иллюстрации построены на данных BodyParts3D, © The Database Center for Life Science, лицензия Creative Commons Attribution 4.0 International. Модели упрощены, перекрашены и сгруппированы для этого издания.</p>
     <p>Набор данных описывает тело взрослого мужчины и не содержит части структур. В это издание не вошли отдельные разделы о репродуктивной системе и развитии ребёнка.</p>

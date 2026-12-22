@@ -1,10 +1,11 @@
 import { CHAPTERS } from './content.js';
 import { createViewer } from './viewer.js';
+import { MICRO } from './micro.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 
-let viewer = null, current = null, spinning = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+let viewer = null, current = null, mode = 'organ', labelsOn = true, studyOn = false, spinning = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---------- циферблат на обложке: каждая глава стоит на своём часу ----------
 function buildDial() {
@@ -17,15 +18,15 @@ function buildDial() {
   for (const c of CHAPTERS) {
     const h = parseInt(c.hour, 10);
     const a = el('a', { className: 'spot', href: `#${c.id}` },
-      el('img', { src: `posters/${c.id}.png`, alt: '' }),
+      el('img', { src: `posters/${c.id}.jpg`, alt: '' }),
       el('span', {}, el('b', { textContent: c.hour }), c.system));
     a.style.setProperty('--x', Math.sin(h * Math.PI / 12).toFixed(4));
     a.style.setProperty('--y', (-Math.cos(h * Math.PI / 12)).toFixed(4));
-    a.style.setProperty('--c', c.deep);
+    a.style.setProperty('--c', c.dark ? '#5a6fb8' : c.sky);
     a.querySelector('img').onerror = e => e.target.remove();
     dial.append(a);
   }
-  dial.append(el('div', { className: 'core' }, el('img', { src: 'posters/bones.png', alt: 'Скелет человека' })));
+  dial.append(el('div', { className: 'core' }, el('video', { src: 'video/heart.mp4', poster: 'posters/heart.jpg', autoplay: true, muted: true, loop: true, playsInline: true })));
 }
 
 function buildRuler() {
@@ -38,7 +39,7 @@ function buildRuler() {
 
 // ---------- глава ----------
 function pick(key) {
-  if (!current) return;
+  if (!current || mode !== 'organ') return;
   const info = key && current.parts[key];
   viewer.select(info ? key : null);
   const card = $('card');
@@ -50,6 +51,7 @@ function pick(key) {
 
 function hover(key, e) {
   const tip = $('tip');
+  if (mode !== 'organ') { tip.hidden = true; return; }
   if (!key || !current?.parts[key]) { tip.hidden = true; return; }
   const r = $('view').getBoundingClientRect();
   tip.hidden = false;
@@ -61,16 +63,12 @@ function hover(key, e) {
 async function open(c) {
   current = c;
   $('cover').hidden = true; $('chapter').hidden = false;
-  document.body.style.setProperty('--sky', c.sky);
-  document.body.style.setProperty('--deep', c.deep);
-  document.body.classList.toggle('night', c.dark);
+  document.body.style.setProperty('--accent', c.dark ? '#9db8ff' : c.sky);
   document.title = `${c.hour} ${c.title} — Сутки внутри тебя`;
   for (const k of ['hour', 'title', 'system', 'lead', 'try']) $(k).textContent = c[k];
   $('note').textContent = c.note || '';
   $('facts').replaceChildren(...c.facts.map(f => el('li', { textContent: f })));
   $('card').replaceChildren(); $('parts').replaceChildren(); $('tip').hidden = true;
-  $('explode').value = 0;
-  $('ar').href = `ar.html?c=${c.id}`;
 
   $('q').textContent = c.quiz.q;
   $('why').textContent = '';
@@ -89,17 +87,50 @@ async function open(c) {
     $(id).replaceChildren(el('small', { textContent: `${label}, ${t.hour}` }), t.title);
   }
 
+  const tabs = [['organ', '3D-модель'], ...(MICRO[c.id] ? [['micro', MICRO[c.id].tab]] : []), ['film', 'Видео'], ...(MICRO[c.id] ? [['film_micro', 'Видео: микромир']] : [])];
+  $('tabs').replaceChildren(...tabs.map(([key, name]) => el('button', { type: 'button', role: 'tab', textContent: name, onclick: () => show(c, key) })));
+  [...$('tabs').children].forEach((b, i) => b.dataset.mode = tabs[i][0]);
+  await show(c, 'organ');
+}
+
+// вкладка сцены: модель, «под микроскопом» или видео
+async function show(c, next) {
+  mode = next;
+  for (const b of $('tabs').children) b.setAttribute('aria-selected', b.dataset.mode === mode);
+  const film = $('film'), is3d = !mode.startsWith('film');
+  $('view').hidden = $('over').hidden = !is3d; film.hidden = is3d;
+  $('explodeBox').hidden = $('study').hidden = mode !== 'organ';
+  $('labels').hidden = $('spin').hidden = !is3d;
+  $('micro').hidden = mode !== 'micro';
+  $('micro').textContent = mode === 'micro' ? MICRO[c.id].text : '';
+  $('details').replaceChildren(); $('card').replaceChildren(); $('parts').replaceChildren(); $('tip').hidden = true;
+  $('explode').value = 0;
+  $('ar').href = `ar.html?c=${c.id}${mode === 'micro' ? '&m=1' : ''}`;
+  if (!is3d) {
+    const name = c.id + (mode === 'film_micro' ? '_micro' : '');
+    film.poster = `posters/${name}.jpg`; film.src = `video/${name}.mp4`; film.play().catch(() => {});
+    $('loading').hidden = true;
+    return;
+  }
+  film.pause();
   $('loading').hidden = false; $('loading').textContent = 'Собираю модель…';
   try {
-    viewer ??= createViewer($('view'), { onPick: pick, onHover: hover });
-    if (!await viewer.load(c.id)) return;
+    viewer ??= createViewer($('view'), { overlay: $('over'), onPick: pick, onHover: hover });
+    viewer.names(k => current?.parts[k]?.[0]);
+    viewer.showLabels(labelsOn); viewer.study(studyOn);
+    if (!await viewer.load(c.id, mode)) return;
   } catch (err) {
     console.error(err);
     $('loading').textContent = 'Модель не загрузилась. Проверьте интернет и откройте сайт через serve.py, затем обновите страницу.';
     return;
   }
   $('loading').hidden = true;
-  viewer.rotate(spinning);
+  viewer.rotate(spinning && mode === 'organ');
+  if (mode === 'micro') {
+    $('details').replaceChildren(el('button', { type: 'button', textContent: 'Вся сцена', onclick: () => viewer.fly(null) }),
+      ...viewer.details().map(d => el('button', { type: 'button', textContent: d.name, onclick: () => viewer.fly(d) })));
+    return;
+  }
   $('parts').replaceChildren(...Object.entries(c.parts).filter(([k]) => viewer.has(k)).map(([key, [name]]) => {
     const b = el('button', { type: 'button', className: 'name', textContent: name, onclick: () => pick(b.getAttribute('aria-pressed') === 'true' ? null : key) });
     b.dataset.key = key; b.setAttribute('aria-pressed', 'false');
@@ -119,12 +150,17 @@ function route() {
   else {
     current = null;
     $('cover').hidden = false; $('chapter').hidden = true;
-    document.body.removeAttribute('style'); document.body.classList.add('night');
+    document.body.removeAttribute('style'); $('film').pause();
     document.title = 'Сутки внутри тебя — атлас анатомии в 3D и дополненной реальности';
   }
   scrollTo(0, 0);
 }
 
+$('labels').addEventListener('click', e => { labelsOn = !labelsOn; viewer?.showLabels(labelsOn); e.target.setAttribute('aria-pressed', labelsOn); });
+$('study').addEventListener('click', e => {
+  studyOn = !studyOn; viewer?.study(studyOn); e.target.setAttribute('aria-pressed', studyOn);
+  for (const b of $('parts').querySelectorAll('button.name')) b.style.setProperty('--dot', viewer.color(b.dataset.key));
+});
 $('explode').addEventListener('input', e => viewer?.explode(+e.target.value));
 $('spin').addEventListener('click', e => {
   spinning = !spinning; viewer?.rotate(spinning);
