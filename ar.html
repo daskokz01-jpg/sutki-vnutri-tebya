@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Дополненная реальность — Сутки внутри тебя</title>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Golos+Text:wght@400;700&display=swap" rel="stylesheet">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+<style>
+  body { margin: 0; height: 100dvh; display: flex; flex-direction: column; background: var(--deep, #10163c); color: #f3eee6; font: 16px/1.5 'Golos Text', system-ui, sans-serif; }
+  header { padding: 14px 18px 0; }
+  h1 { font: 400 26px 'Dela Gothic One', sans-serif; margin: 0; }
+  p { margin: 4px 0; }
+  model-viewer { flex: 1; width: 100%; --poster-color: transparent; }
+  footer { padding: 0 18px 18px; font-size: 14px; }
+  a { color: inherit; }
+  button[slot=ar-button] { position: absolute; left: 50%; bottom: 16px; translate: -50% 0; font: 700 16px 'Golos Text', sans-serif; background: #ff6b4a; color: #1b0d09; border: 0; border-radius: 99px; padding: 14px 26px; white-space: nowrap; }
+</style>
+</head>
+<body>
+<header><h1 id="t"></h1><p id="s"></p></header>
+<model-viewer id="mv" camera-controls auto-rotate shadow-intensity="1" exposure="0.95" ar ar-modes="webxr scene-viewer quick-look" ar-placement="floor">
+  <button slot="ar-button" type="button">Поставить в комнате</button>
+</model-viewer>
+<footer>
+  <p id="hint"></p>
+  <p><a id="back" href="index.html">Читать главу целиком</a></p>
+  <p><small>Данные: BodyParts3D, © The Database Center for Life Science, CC BY 4.0.</small></p>
+</footer>
+<script type="module">
+  import { CHAPTERS } from './js/content.js';
+  const c = CHAPTERS.find(x => x.id === new URLSearchParams(location.search).get('c')) || CHAPTERS[0];
+  const $ = id => document.getElementById(id);
+  document.body.style.setProperty('--deep', c.deep);
+  $('t').textContent = `${c.hour} ${c.title}`;
+  $('s').textContent = `${c.system}. Модель в натуральную величину.`;
+  $('back').href = `index.html#${c.id}`;
+  const mv = $('mv');
+  mv.src = `models/${c.id}.glb`;
+  mv.alt = `Трёхмерная модель: ${c.system}`;
+  // Мелкие органы (глаза) можно увеличивать жестом; крупные показываются 1:1.
+  $('hint').textContent = 'Наведите камеру на пол и подождите, пока появится модель. Двумя пальцами её можно увеличить.';
+  mv.addEventListener('load', () => {
+    if (!mv.canActivateAR) $('hint').textContent = 'Это устройство не показывает дополненную реальность. Откройте страницу на телефоне; модель всё равно можно вращать здесь.';
+  });
+  mv.addEventListener('error', () => { $('hint').textContent = 'Модель не загрузилась. Проверьте интернет и обновите страницу.'; });
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сутки внутри тебя — атлас анатомии в 3D и дополненной реальности</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Golos+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="#">Сутки внутри тебя</a>
+  <nav id="ruler" aria-label="Главы по часам"></nav>
+</header>
+
+<main>
+  <section id="cover">
+    <div class="cover-text">
+      <h1>Сутки внутри тебя</h1>
+      <p>Атлас анатомии человека в 3D и дополненной реальности. Один обычный день, двенадцать часов на циферблате и всё, что в это время происходит под кожей.</p>
+      <a class="btn" href="#brain">Проснуться в 06:00</a>
+    </div>
+    <div class="dial" id="dial"></div>
+  </section>
+
+  <article id="chapter" hidden>
+    <div class="stage">
+      <div class="arch">
+        <canvas id="view" aria-label="Трёхмерная модель. Вращайте мышью или пальцем."></canvas>
+        <div id="loading">Собираю модель…</div>
+        <div id="tip" hidden></div>
+      </div>
+      <div class="controls">
+        <label>Разобрать <input id="explode" type="range" min="0" max="1" step="0.01" value="0"></label>
+        <button id="spin" type="button" aria-pressed="false">Остановить</button>
+        <a class="btn" id="ar">Открыть в дополненной реальности</a>
+      </div>
+    </div>
+    <div class="text">
+      <p class="time"><span id="hour"></span></p>
+      <h2 id="title"></h2>
+      <h3 id="system"></h3>
+      <p id="lead"></p>
+      <div id="card" aria-live="polite"></div>
+      <ul id="parts"></ul>
+      <p id="note"></p>
+      <h4>Три факта</h4>
+      <ul id="facts"></ul>
+      <h4>Проверь на себе</h4>
+      <p id="try"></p>
+      <h4 id="q"></h4>
+      <div id="options"></div>
+      <p id="why" aria-live="polite"></p>
+      <nav class="pager"><a id="prev"></a><a id="next"></a></nav>
+    </div>
+  </article>
+</main>
+
+<footer>
+  <p>3D-модели построены на данных BodyParts3D, © The Database Center for Life Science, лицензия CC BY 4.0. Модели упрощены, перекрашены и сгруппированы. Набор описывает взрослого мужчину.</p>
+  <p>Научно-популярное издание. Не заменяет консультацию врача. <a href="print.html">Печатная версия</a></p>
+</footer>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Сутки внутри тебя — печатное издание</title>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Golos+Text:wght@400;500;700&display=block" rel="stylesheet">
+<style>
+  @page { size: 297mm 210mm; margin: 0; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font: 9.6pt/1.45 'Golos Text', sans-serif; background: #777; }
+  .page { width: 297mm; height: 210mm; overflow: hidden; position: relative; background: var(--sky); color: var(--ink, #17142e); break-after: page; margin: 0 auto 8px; }
+  @media print { body { background: none; } .page { margin: 0; } }
+  h1, h2, .time { font-family: 'Dela Gothic One', sans-serif; font-weight: 400; line-height: 1.02; margin: 0; }
+  h4 { margin: 0 0 1.5mm; font-size: 10.5pt; }
+  p { margin: 0 0 2.5mm; }
+
+  .cover { --sky: #0e1438; --ink: #f3eee6; }
+  .cover h1 { position: absolute; left: 18mm; top: 30mm; font-size: 62pt; }
+  .cover .sub { position: absolute; left: 18mm; top: 130mm; width: 105mm; font-size: 14pt; }
+  .cover img { position: absolute; right: 30mm; top: 8mm; height: 194mm; }
+
+  .toc { --sky: #f4ecdf; padding: 18mm; }
+  .toc h2 { font-size: 30pt; margin-bottom: 10mm; }
+  .toc ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-rows: repeat(6, 1fr); grid-auto-flow: column; gap: 5mm 14mm; height: 140mm; }
+  .toc li { display: flex; align-items: center; gap: 6mm; border-bottom: .3mm solid rgba(23,20,46,.2); }
+  .toc b { font: 400 22pt 'Dela Gothic One'; width: 34mm; }
+  .toc span { flex: 1; font-size: 13pt; } .toc small { display: block; font-size: 9pt; }
+  .toc .pg { flex: 0; font-size: 12pt; }
+
+  .art .arch { position: absolute; left: 14mm; right: 14mm; top: 12mm; bottom: 12mm; border-radius: 135mm 135mm 6mm 6mm; overflow: hidden;
+    background: radial-gradient(ellipse 60% 55% at 50% 45%, color-mix(in srgb, var(--deep) 78%, #9fb6ff), var(--deep) 65%); color: #f3eee6; }
+  .art .arch img.model { position: absolute; left: 44mm; top: 14mm; width: 181mm; height: 134mm; object-fit: contain; }
+  .art .time { position: absolute; left: 10mm; bottom: 24mm; font-size: 54pt; }
+  .art h2 { position: absolute; left: 10mm; bottom: 9mm; font-size: 24pt; }
+  .qr { position: absolute; right: 9mm; bottom: 9mm; width: 36mm; background: #fff; color: #17142e; border-radius: 3mm; padding: 2.5mm; text-align: center; font-size: 7.5pt; line-height: 1.25; }
+  .qr img { width: 100%; display: block; }
+
+  .read { padding: 14mm 16mm 12mm; columns: 2; column-gap: 12mm; column-fill: auto; }
+  .read h3 { font: 400 22pt/1.1 'Dela Gothic One'; margin: 0 0 4mm; }
+  .read .lead { font-size: 11.5pt; margin-bottom: 5mm; }
+  .read dl { margin: 0 0 4mm; }
+  .read dl div { break-inside: avoid; position: relative; padding-left: 6mm; margin-bottom: 1.8mm; }
+  .read dl div::before { content: ''; position: absolute; left: 0; top: 1mm; width: 3.4mm; height: 3.4mm; border-radius: 50%; background: var(--dot); border: .25mm solid #17142e; }
+  .read dt { font-weight: 700; } .read dd { margin: 0; }
+  .read section { break-inside: avoid; border-top: .4mm solid currentColor; padding-top: 2.5mm; margin-bottom: 4mm; }
+  .read ul { margin: 0; padding-left: 4.5mm; }
+  .note { font-size: 8.5pt; border-left: 1mm solid #ff6b4a; padding-left: 3mm; }
+  .flip { rotate: 180deg; font-size: 7.5pt; opacity: .8; }
+  .folio { position: absolute; bottom: 4mm; right: 9mm; font-size: 8pt; }
+  .end { --sky: #0e1438; --ink: #f3eee6; padding: 30mm 40mm; font-size: 12pt; }
+</style>
+</head>
+<body>
+<script type="module">
+  import { CHAPTERS } from './js/content.js';
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const srgb = v => Math.round(255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055));
+
+  // Цвета слоёв берём прямо из модели, чтобы легенда совпадала с иллюстрацией.
+  async function colors(id) {
+    const buf = await (await fetch(`models/${id}.glb`)).arrayBuffer();
+    const len = new DataView(buf).getUint32(12, true);
+    const gltf = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, len)));
+    return Object.fromEntries(gltf.materials.map(m => [m.name, `rgb(${m.pbrMetallicRoughness.baseColorFactor.slice(0, 3).map(srgb).join()})`]));
+  }
+  const exists = url => fetch(url, { method: 'HEAD' }).then(r => r.ok);
+
+  const toc = CHAPTERS.map((c, i) => `<li><b>${c.hour}</b><span>${c.title}<small>${c.system}</small></span><span class="pg">${3 + i * 2}</span></li>`).join('');
+  let html = `<div class="page cover"><h1>Сутки<br>внутри<br>тебя</h1><p class="sub">Атлас анатомии человека в 3D и дополненной реальности</p><img src="posters/bones.png" alt=""></div>
+  <div class="page toc"><h2>Один день, двенадцать глав</h2><ol>${toc}</ol></div>`;
+
+  for (const [i, c] of CHAPTERS.entries()) {
+    const dot = await colors(c.id);
+    const qr = await exists(`qr/${c.id}.png`)
+      ? `<img src="qr/${c.id}.png" alt="QR-код">Наведите камеру телефона, чтобы увидеть модель в комнате`
+      : `QR-код появится здесь после публикации сайта`;
+    const style = `style="--sky:${c.sky};--deep:${c.deep};--ink:${c.dark ? '#f3eee6' : '#17142e'}"`;
+    const parts = Object.entries(c.parts).filter(([k]) => dot[k] && k !== 'ghost')
+      .map(([k, [n, d]]) => `<div style="--dot:${dot[k]}"><dt>${esc(n)}</dt><dd>${esc(d)}</dd></div>`).join('');
+    html += `<div class="page art" ${style}><div class="arch"><img class="model" src="posters/${c.id}.png" alt="${c.system}">
+        <p class="time">${c.hour}</p><h2>${c.title}</h2><div class="qr">${qr}</div></div></div>
+      <div class="page read" ${style}>
+        <h3>${c.system}</h3><p class="lead">${esc(c.lead)}</p><dl>${parts}</dl>
+        ${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}
+        <section><h4>Три факта</h4><ul>${c.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul></section>
+        <section><h4>Проверь на себе</h4><p>${esc(c.try)}</p></section>
+        <section><h4>${esc(c.quiz.q)}</h4><p>${c.quiz.options.map((o, n) => `${'абв'[n]}) ${esc(o)}`).join('<br>')}</p>
+          <p class="flip">Ответ: ${'абв'[c.quiz.right]}. ${esc(c.quiz.why)}</p></section>
+        <span class="folio">${4 + i * 2}</span>
+      </div>`;
+  }
+  html += `<div class="page end"><h2>Об издании</h2><p style="margin-top:10mm">3D-модели и иллюстрации построены на данных BodyParts3D, © The Database Center for Life Science, лицензия Creative Commons Attribution 4.0 International. Модели упрощены, перекрашены и сгруппированы для этого издания.</p>
+    <p>Набор данных описывает тело взрослого мужчины и не содержит части структур. В это издание не вошли отдельные разделы о репродуктивной системе и развитии ребёнка.</p>
+    <p>Научно-популярное издание. Перед выпуском тексты должен проверить научный редактор-медик. Не заменяет консультацию врача.</p></div>`;
+  document.body.innerHTML = html;
+  await Promise.all([...document.images].map(i => i.decode().catch(() => {})));
+  await document.fonts.ready;
+  // Проверка вёрстки: ни одна текстовая страница не должна обрезаться.
+  const over = [...document.querySelectorAll('.read')].map((p, i) => p.scrollWidth > p.clientWidth + 2 ? CHAPTERS[i].id : null).filter(Boolean);
+  document.body.dataset.ready = over.length ? `переполнены: ${over.join(', ')}` : 'ok';
+  document.title = `Сутки внутри тебя — печатное издание [${document.body.dataset.ready}]`;
+</script>
+</body>
+</html>
