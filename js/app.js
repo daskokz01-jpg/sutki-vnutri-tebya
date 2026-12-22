@@ -26,7 +26,7 @@ function buildDial() {
     a.querySelector('img').onerror = e => e.target.remove();
     dial.append(a);
   }
-  dial.append(el('div', { className: 'core' }, el('video', { src: 'video/heart.mp4', poster: 'posters/heart.jpg', autoplay: true, muted: true, loop: true, playsInline: true })));
+  dial.append(el('div', { className: 'core' }, el('video', { src: 'video/heart_loop.mp4', poster: 'posters/heart.jpg', autoplay: true, muted: true, loop: true, playsInline: true })));
 }
 
 function buildRuler() {

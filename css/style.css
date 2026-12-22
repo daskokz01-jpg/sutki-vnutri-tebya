@@ -22,7 +22,7 @@ h4 { font-size: 17px; margin: 34px 0 8px; padding-top: 18px; border-top: 1.5px s
 #cover h1 { font-size: clamp(48px, 7vw, 104px); margin: 0 0 24px; }
 #cover p { max-width: 46ch; font-size: 19px; }
 #cover .btn { background: var(--accent); border-color: var(--accent); color: #1b0d09; margin-top: 12px; padding: 13px 26px; font-weight: 700; }
-.dial { --r: min(36vw, 40vh, 390px); position: relative; width: calc(var(--r) * 2 + 130px); height: calc(var(--r) * 2 + 120px); justify-self: center; }
+.dial { --r: min(25vw, 40vh, 390px); position: relative; width: calc(var(--r) * 2 + 130px); height: calc(var(--r) * 2 + 120px); justify-self: center; }
 .dial::before { content: ''; position: absolute; left: 50%; top: 50%; width: calc(var(--r) * 2); height: calc(var(--r) * 2); translate: -50% -50%; border-radius: 50%;
   background: conic-gradient(#06101f, #0c1334 30deg, #f4cdbb 90deg, #f8e6b4 125deg, #c9e4f4 165deg, #bfdaf2 195deg, #f5d4a6 240deg, #efac93 270deg, #7d679c 300deg, #2b2f5e 330deg, #06101f);
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 10px), #000 calc(100% - 9px)); mask: radial-gradient(farthest-side, transparent calc(100% - 10px), #000 calc(100% - 9px)); }
