@@ -7,7 +7,11 @@ function seeded(seed) { let s = seed; return (a = 0, b = 1) => a + (b - a) * ((s
 const curve = pts => new THREE.CatmullRomCurve3(pts);
 const mesh = (geo, mat, group, pos) => { const m = new THREE.Mesh(geo, mat); if (pos) m.position.copy(pos); group.add(m); return m; };
 const tube = (pts, r, mat, group, seg = 80) => mesh(new THREE.TubeGeometry(curve(pts), seg, r, 10, false), mat, group);
-const mat = (color, kind = 'organ', opts) => tissue(color, kind, { scale: .03, ...opts });
+const mat = (color, kind = 'organ', opts) => {
+  const m = tissue(color, kind, { scale: .03, ...opts });
+  m.name = `${kind}_${color.slice(1)}_${Math.round((opts?.opacity ?? 1) * 100)}`;  // по имени Blender подбирает ткань
+  return m;
+};
 function instances(geo, material, group, list) {
   const im = new THREE.InstancedMesh(geo, material, list.length), o = new THREE.Object3D();
   list.forEach((it, i) => { o.position.copy(it.p); o.scale.setScalar(it.s ?? 1); o.rotation.set(...(it.r ?? [0, 0, 0])); o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
